@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14161c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>TéVécske</title>
+<style>
+:root {
+  --bg: #14161c; --card: #1e2129; --card2: #262a34; --line: #2e3340;
+  --fg: #f2f3f5; --muted: #9aa0ab; --accent: #ff6b4a; --accent2: #ffd166; --ok: #4cd39b;
+  --radius: 16px;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body { padding: 0 16px calc(24px + env(safe-area-inset-bottom)); max-width: 980px; margin: 0 auto; }
+button { font: inherit; color: inherit; background: var(--card2); border: 0; border-radius: 12px; padding: 10px 14px; cursor: pointer; }
+button:active { transform: scale(.96); }
+button:disabled { opacity: .35; }
+select, input[type=text], input[type=number] { font: inherit; color: var(--fg); background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+a { color: var(--accent2); }
+
+header { display: flex; align-items: center; gap: 10px; padding: 14px 0 10px; position: sticky; top: 0; background: var(--bg); z-index: 5; }
+.logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 20px; letter-spacing: .2px; }
+.logo svg { width: 30px; height: 30px; }
+.pill { margin-left: auto; display: flex; align-items: center; gap: 6px; background: var(--card); padding: 6px 12px; border-radius: 99px; font-size: 13px; color: var(--muted); max-width: 55%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #666; flex: none; }
+.dot.on { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+.iconbtn { background: var(--card); padding: 8px 10px; border-radius: 12px; }
+
+/* most megy */
+.now { background: linear-gradient(160deg, #2a2230, var(--card) 60%); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; }
+.now.empty { background: var(--card); color: var(--muted); text-align: center; padding: 22px 16px; }
+.nowtop { display: flex; gap: 14px; align-items: center; }
+.cover { width: 84px; height: 84px; border-radius: 12px; background: var(--card2) center/cover no-repeat; flex: none; display: grid; place-items: center; font-size: 30px; }
+.now.big .cover { width: 100%; height: auto; aspect-ratio: 1; max-width: 260px; margin: 0 auto 10px; font-size: 64px; }
+.now.big .nowtop { flex-direction: column; align-items: stretch; text-align: center; }
+.ttl { font-weight: 650; font-size: 17px; word-break: break-word; }
+.meta { color: var(--muted); font-size: 13px; margin-top: 3px; }
+.bar { display: flex; align-items: center; gap: 10px; margin: 14px 0 4px; font-variant-numeric: tabular-nums; font-size: 13px; color: var(--muted); }
+input[type=range] { flex: 1; accent-color: var(--accent); height: 28px; }
+.ctrls { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 8px; }
+.ctrls button { font-size: 20px; width: 48px; height: 48px; border-radius: 50%; padding: 0; display: grid; place-items: center; flex: none; }
+.ctrls button.main { background: var(--accent); width: 62px; height: 62px; font-size: 26px; color: #fff; }
+@media (max-width: 360px) { .ctrls button { width: 42px; height: 42px; } .ctrls button.main { width: 54px; height: 54px; } }
+.delay { display: flex; align-items: center; gap: 6px; width: 100%; }
+.delay button { padding: 8px 12px; }
+.ctrls svg { width: 24px; height: 24px; fill: currentColor; }
+.ctrls button.main svg { width: 30px; height: 30px; }
+.extra { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; }
+.extra label { color: var(--muted); font-size: 13px; }
+.extra select { max-width: 100%; flex: 1 1 180px; }
+.vol { display: flex; align-items: center; gap: 10px; margin-top: 12px; color: var(--muted); font-size: 13px; }
+.chip { background: var(--card2); border-radius: 99px; padding: 6px 12px; font-size: 13px; }
+
+/* könyvtár */
+h2 { font-size: 15px; color: var(--muted); font-weight: 600; margin: 22px 0 10px; display: flex; align-items: center; gap: 8px; }
+.crumbs { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.crumbs button { padding: 6px 10px; font-size: 13px; }
+.favs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 8px; scrollbar-width: none; }
+.favs button { white-space: nowrap; }
+.favs button.active { background: var(--accent); color: #fff; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.item { background: var(--card); border-radius: 14px; overflow: hidden; cursor: pointer; position: relative; display: flex; flex-direction: column; }
+.item:active { transform: scale(.98); }
+.thumb { aspect-ratio: 16/10; background: var(--card2) center/cover no-repeat; display: grid; place-items: center; font-size: 30px; color: var(--muted); }
+.item.dir .thumb { aspect-ratio: auto; height: 64px; font-size: 26px; }
+.name { padding: 8px 10px 10px; font-size: 13px; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.prog { position: absolute; left: 0; right: 0; height: 4px; background: rgba(255,255,255,.15); }
+.prog i { display: block; height: 100%; background: var(--accent); }
+.item.playing { outline: 2px solid var(--accent); }
+.badge { position: absolute; top: 6px; right: 6px; background: rgba(0,0,0,.65); font-size: 11px; padding: 2px 7px; border-radius: 99px; }
+.empty-note { color: var(--muted); padding: 18px; text-align: center; background: var(--card); border-radius: 14px; }
+
+/* feltöltés */
+.drop { border: 2px dashed var(--line); border-radius: var(--radius); padding: 18px; text-align: center; color: var(--muted); cursor: pointer; }
+.drop.over { border-color: var(--accent); color: var(--fg); background: #2a2230; }
+.up { margin-top: 8px; font-size: 13px; }
+.up progress { width: 100%; accent-color: var(--accent); }
+
+/* beállítások, QR */
+.panel { background: var(--card); border-radius: var(--radius); padding: 14px 16px; display: grid; gap: 12px; }
+.row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.row > span { flex: 1 1 160px; }
+.switch { width: 46px; height: 28px; border-radius: 99px; background: var(--card2); position: relative; padding: 0; flex: none; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #888; transition: .2s; }
+.switch.on { background: var(--accent); }
+.switch.on::after { left: 21px; background: #fff; }
+.qr { display: flex; gap: 16px; align-items: center; }
+.qr img { width: 132px; height: 132px; border-radius: 10px; background: #fff; padding: 6px; }
+.log { font-size: 12px; color: var(--muted); white-space: pre-line; }
+
+/* felugró */
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none; align-items: flex-end; justify-content: center; z-index: 20; padding: 16px; }
+.modal.show { display: flex; }
+.sheet { background: var(--card); border-radius: 20px; padding: 20px; width: 100%; max-width: 420px; }
+.sheet h3 { margin: 0 0 6px; font-size: 17px; }
+.sheet p { color: var(--muted); margin: 0 0 16px; }
+.sheet .btns { display: grid; gap: 8px; }
+.sheet .btns button.pri { background: var(--accent); color: #fff; font-weight: 600; }
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #000d; color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px; opacity: 0; transition: .25s; pointer-events: none; z-index: 30; max-width: 90%; }
+.toast.show { opacity: 1; }
+.kbd { color: var(--muted); font-size: 12px; }
+.kbd b { background: var(--card2); padding: 1px 6px; border-radius: 5px; font-weight: 500; }
+@media (min-width: 860px) {
+  .layout { display: grid; grid-template-columns: 360px 1fr; gap: 20px; align-items: start; }
+  .left { position: sticky; top: 64px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 32 32"><rect x="2" y="6" width="28" height="20" rx="5" fill="#ff6b4a"/><rect x="5" y="9" width="22" height="14" rx="3" fill="#1b1d24"/><circle cx="12" cy="16" r="2.2" fill="#ffd166"/><circle cx="20" cy="16" r="2.2" fill="#ffd166"/><path d="M12 20.5q4 2.6 8 0" stroke="#ffd166" stroke-width="1.6" fill="none" stroke-linecap="round"/><rect x="11" y="27" width="10" height="3" rx="1.5" fill="#ff6b4a"/></svg>
+    TéVécske
+  </div>
+  <div class="pill" id="tvpill"><span class="dot" id="tvdot"></span><span id="tvname">TV keresése…</span></div>
+</header>
+
+<div class="layout">
+<div class="left">
+  <section class="now empty" id="now">Semmi nem megy a TV-n. Válassz alább egy videót, zenét vagy fotót.</section>
+</div>
+
+<div class="right">
+  <h2>Könyvtár</h2>
+  <div class="favs" id="favs"></div>
+  <div class="crumbs" id="crumbs"></div>
+  <div class="grid" id="grid"></div>
+
+  <h2>Feltöltés a telefonról</h2>
+  <div class="drop" id="drop">Húzd ide a fájlokat, vagy <b>koppints a kiválasztáshoz</b>.<br><span style="font-size:13px">Videó, zene, fotó vagy felirat. A gép <i>Videók › TéVécske</i> mappájába kerül.</span>
+    <input type="file" id="file" multiple hidden accept="video/*,audio/*,image/*,.srt,.ass,.vtt,.mkv">
+  </div>
+  <div id="ups"></div>
+
+  <h2>Beállítások</h2>
+  <div class="panel">
+    <div class="row"><span>TV</span><select id="tvsel"></select><button id="rescan">Keresés</button></div>
+    <div class="row"><span>Utána jöhet a következő rész / fájl</span><button class="switch" id="sw_autoplay"></button></div>
+    <div class="row"><span>Felirat automatikusan, ha van a videó mellett</span><button class="switch" id="sw_sub_auto"></button></div>
+    <div class="row"><span>Diavetítés: ennyi másodperc fotónként</span><input type="number" id="slide" min="2" max="120" style="width:80px"></div>
+    <div class="row"><span>Lejátszási mód</span>
+      <select id="mode"><option value="auto">Automatikus (ajánlott)</option><option value="direct">Mindig az eredeti fájl</option><option value="transcode">Mindig átalakítás</option></select></div>
+    <div id="localonly" style="display:none; gap:12px" class="panel">
+      <div class="qr"><img id="qr" alt="QR-kód"><div><b>Távirányító a telefonon</b><br><span class="meta" id="url"></span><br><span class="meta">Olvasd be a telefon kamerájával. Ugyanazon a Wi-Fin kell lennie.</span></div></div>
+      <div class="row"><span>Mappa hozzáadása a könyvtárhoz</span><input type="text" id="newfav" placeholder="pl. D:\Filmek" style="flex:2 1 200px"><button id="addfav">Hozzáadás</button></div>
+      <div class="kbd">Billentyűk: <b>Szóköz</b> szünet · <b>←</b>/<b>→</b> 10 mp · <b>Shift+←/→</b> 1 perc · <b>↑</b>/<b>↓</b> hangerő · <b>N</b>/<b>P</b> következő/előző · <b>Backspace</b> feljebb</div>
+    </div>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+</div>
+
+<div class="modal" id="modal"><div class="sheet"><h3 id="mtitle"></h3><p id="mtext"></p><div class="btns" id="mbtns"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hms = s => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0"); };
+const ICON = { video: "🎬", audio: "🎵", image: "🖼️", dir: "📁" };
+const SVG = {
+  prev: '<svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>',
+  next: '<svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>',
+  back: '<svg viewBox="0 0 24 24"><path d="M11 6v12L2.5 12zM21 6v12l-8.5-6z"/></svg>',
+  fwd: '<svg viewBox="0 0 24 24"><path d="M13 6v12l8.5-6zM3 6v12l8.5-6z"/></svg>',
+  play: '<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
+  stop: '<svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>',
+};
+let S = null, cur = "", dragging = false, volDragging = false, lastNowKey = "";
+
+async function api(url, body) {
+  const opt = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+  const r = await fetch(url, opt);
+  const j = await r.json().catch(() => ({}));
+  if (j && j.ok === false && j.error) toast(j.error);
+  return j;
+}
+function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 2600); }
+const cmd = (c, v) => api("/api/cmd", { cmd: c, value: v });
+
+function ask(title, text, buttons) {
+  $("#mtitle").textContent = title; $("#mtext").textContent = text;
+  const box = $("#mbtns"); box.innerHTML = "";
+  buttons.forEach(([label, fn, pri]) => { const b = document.createElement("button"); b.textContent = label; if (pri) b.className = "pri"; b.onclick = () => { $("#modal").classList.remove("show"); fn && fn(); }; box.appendChild(b); });
+  $("#modal").classList.add("show");
+}
+$("#modal").onclick = e => { if (e.target.id === "modal") $("#modal").classList.remove("show"); };
+
+// ---------------------------------------------------------------- most megy
+function renderNow() {
+  const p = S.playing, el = $("#now");
+  if (!p) { el.className = "now empty"; el.innerHTML = "Semmi nem megy a TV-n. Válassz alább egy videót, zenét vagy fotót."; lastNowKey = ""; return; }
+  const key = p.path + "|" + p.kind + "|" + (p.subs || []).length + "|" + (p.audios || []).length + "|" + p.sub + "|" + p.audio;
+  const states = { PLAYING: "Megy", PAUSED_PLAYBACK: "Szünet", STOPPED: "Leállítva", TRANSITIONING: "Töltés…", NO_MEDIA_PRESENT: "Leállítva" };
+  const st = p.stopped ? "Leállítva" : (states[p.state] || "…");
+  if (key !== lastNowKey) {
+    lastNowKey = key;
+    el.className = "now" + (p.kind === "audio" ? " big" : "");
+    const cover = `/api/thumb?path=${encodeURIComponent(p.path)}`;
+    let extra = "";
+    if (p.kind === "video" && (p.audios.length > 1 || p.subs.length > 1)) {
+      extra = `<div class="extra">
+        ${p.audios.length > 1 ? `<label>Hang</label><select id="aud">${p.audios.map(([i, n]) => `<option value="${i}" ${i == p.audio ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>` : ""}
+        ${p.subs.length > 1 ? `<label>Felirat</label><select id="sub">${p.subs.map(([i, n]) => `<option value="${esc(i)}" ${i == p.sub ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>` : ""}
+        ${p.sub !== "none" ? `<div class="delay"><label>Felirat időzítése</label><button data-d="-0.5">−0,5</button><span class="chip" id="sd"></span><button data-d="0.5">+0,5</button></div>` : ""}
+      </div>`;
+    }
+    el.innerHTML = `
+      <div class="nowtop"><div class="cover" id="cov">${ICON[p.kind]}</div>
+        <div style="min-width:0"><div class="ttl">${esc(p.title)}</div><div class="meta" id="nowmeta"></div></div></div>
+      ${p.can_seek ? `<div class="bar"><span id="t1">0:00</span><input type="range" id="seek" min="0" max="1" step="1" value="0"><span id="t2">0:00</span></div>` : ""}
+      <div class="ctrls">
+        <button id="b_prev" title="Előző">${SVG.prev}</button>
+        ${p.can_seek ? `<button id="b_back" title="Vissza 30 mp">${SVG.back}</button>` : ""}
+        <button id="b_toggle" class="main" title="Lejátszás / szünet">${SVG.pause}</button>
+        ${p.can_seek ? `<button id="b_fwd" title="Előre 30 mp">${SVG.fwd}</button>` : ""}
+        <button id="b_next" title="Következő">${SVG.next}</button>
+        <button id="b_stop" title="Leállítás">${SVG.stop}</button>
+      </div>
+      ${S.tv && S.tv.has_volume ? `<div class="vol">🔉<input type="range" id="vol" min="0" max="60" step="1"><span id="volv"></span>🔊</div>` : ""}
+      ${extra}`;
+    const img = new Image(); img.onload = () => { const c = $("#cov"); if (c) { c.style.backgroundImage = `url("${cover}")`; c.textContent = ""; } }; img.src = cover;
+    $("#b_prev").onclick = () => cmd("prev");
+    $("#b_next").onclick = () => cmd("next");
+    $("#b_stop").onclick = () => cmd("stop");
+    $("#b_toggle").onclick = () => { if (p.stopped) api("/api/play", { path: p.path, start: p.pos }); else cmd("toggle"); };
+    if ($("#b_back")) $("#b_back").onclick = () => cmd("skip", -30);
+    if ($("#b_fwd")) $("#b_fwd").onclick = () => cmd("skip", 30);
+    const sk = $("#seek");
+    if (sk) {
+      sk.oninput = () => { dragging = true; $("#t1").textContent = hms(sk.value); };
+      sk.onchange = () => { dragging = false; cmd("seek", +sk.value); };
+    }
+    const vol = $("#vol");
+    if (vol) { vol.oninput = () => { volDragging = true; $("#volv").textContent = vol.value; }; vol.onchange = () => { volDragging = false; cmd("volume", +vol.value); }; }
+    if ($("#aud")) $("#aud").onchange = e => { cmd("audio", +e.target.value); toast("Hangsáv váltása…"); };
+    if ($("#sub")) $("#sub").onchange = e => { cmd("sub", e.target.value); toast("Felirat váltása… pár másodperc"); };
+    el.querySelectorAll("[data-d]").forEach(b => b.onclick = () => cmd("subdelay", +b.dataset.d));
+  }
+  const bits = [st, p.mode_text];
+  if (p.count > 1) bits.push(`${p.index}/${p.count}`);
+  if (p.next && S.settings.autoplay && p.kind !== "image") bits.push("utána: " + p.next);
+  if (p.kind === "image") bits.push(p.slide_paused ? "diavetítés szünetel" : `diavetítés: ${S.settings.slideshow} mp`);
+  $("#nowmeta").textContent = bits.join(" · ");
+  const sk = $("#seek");
+  if (sk && !dragging) { sk.max = Math.max(1, Math.floor(p.dur)); sk.value = Math.floor(p.pos); $("#t1").textContent = hms(p.pos); $("#t2").textContent = hms(p.dur); }
+  const playing = !p.stopped && (p.kind === "image" ? !p.slide_paused : p.state === "PLAYING");
+  $("#b_toggle").innerHTML = playing ? SVG.pause : SVG.play;
+  $("#b_prev").disabled = !p.has_prev; $("#b_next").disabled = !p.has_next;
+  const vol = $("#vol");
+  if (vol && !volDragging && S.tv.volume != null) { vol.value = S.tv.volume; $("#volv").textContent = S.tv.volume; }
+  if ($("#sd")) $("#sd").textContent = (p.sub_delay >= 0 ? "+" : "") + p.sub_delay.toFixed(1).replace(".", ",") + " mp";
+  document.querySelectorAll(".item.playing").forEach(x => x.classList.remove("playing"));
+  const it = document.querySelector(`.item[data-path="${CSS.escape(p.path)}"]`); if (it) it.classList.add("playing");
+}
+
+// ---------------------------------------------------------------- állapot
+async function poll() {
+  try {
+    S = await (await fetch("/api/state")).json();
+    $("#tvname").textContent = S.tv ? S.tv.name : (S.searching ? "TV keresése…" : "Nincs TV – Keresés lent");
+    $("#tvdot").className = "dot" + (S.tv ? " on" : "");
+    renderNow();
+    const sel = $("#tvsel");
+    const opts = S.tvs.join("|");
+    if (sel.dataset.v !== opts) { sel.dataset.v = opts; sel.innerHTML = S.tvs.map(t => `<option>${esc(t)}</option>`).join("") || "<option>Nincs talált TV</option>"; }
+    if (S.tv && document.activeElement !== sel) sel.value = S.tv.label;
+    setSwitch("autoplay"); setSwitch("sub_auto");
+    if (document.activeElement !== $("#slide")) $("#slide").value = S.settings.slideshow;
+    if (document.activeElement !== $("#mode")) $("#mode").value = S.settings.mode;
+    $("#log").textContent = S.log.slice(-4).join("\n");
+    if (S.local) { $("#localonly").style.display = "grid"; if ($("#url").textContent !== S.url) { $("#url").textContent = S.url; $("#qr").src = "/api/qr.svg?u=" + encodeURIComponent(S.url); } }
+  } catch (e) { $("#tvname").textContent = "Nem érem el a gépet…"; $("#tvdot").className = "dot"; }
+  setTimeout(poll, 1000);
+}
+function setSwitch(k) { $("#sw_" + k).classList.toggle("on", !!S.settings[k]); }
+["autoplay", "sub_auto"].forEach(k => $("#sw_" + k).onclick = () => { S.settings[k] = !S.settings[k]; setSwitch(k); api("/api/settings", { [k]: S.settings[k] }); });
+$("#slide").onchange = e => api("/api/settings", { slideshow: Math.max(2, +e.target.value || 8) });
+$("#mode").onchange = e => { api("/api/settings", { mode: e.target.value }); toast("A következő indításnál érvényes."); };
+$("#tvsel").onchange = e => api("/api/settings", { tv: e.target.value });
+$("#rescan").onclick = () => { api("/api/tv/search", {}); toast("TV keresése…"); };
+$("#addfav").onclick = async () => { const v = $("#newfav").value.trim(); if (!v) return; const j = await api("/api/favorites", { add: v }); if (j.ok) { $("#newfav").value = ""; toast("Felvéve a könyvtárba."); browse(""); } };
+
+// ---------------------------------------------------------------- könyvtár
+async function browse(path) {
+  const d = await api("/api/browse?path=" + encodeURIComponent(path || ""));
+  if (d.error) { toast(d.error); if (path) return browse(""); }
+  cur = d.path || "";
+  try { localStorage.setItem("tv_dir", cur); } catch (e) {}
+  $("#favs").innerHTML = (d.favorites || []).map(f => `<button data-p="${esc(f)}" class="${cur && cur.toLowerCase().startsWith(f.toLowerCase()) ? "active" : ""}">📁 ${esc(f.split(/[\\/]/).filter(Boolean).pop() || f)}</button>`).join("")
+    + (S && S.local && cur && !(d.favorites || []).includes(cur) ? `<button id="favadd">⭐ Ez a mappa a könyvtárba</button>` : "")
+    + (S && S.local && (d.favorites || []).includes(cur) ? `<button id="favdel">✕ Kivétel a könyvtárból</button>` : "");
+  $("#favs").querySelectorAll("[data-p]").forEach(b => b.onclick = () => browse(b.dataset.p));
+  if ($("#favadd")) $("#favadd").onclick = async () => { await api("/api/favorites", { add: cur }); browse(cur); };
+  if ($("#favdel")) $("#favdel").onclick = () => ask("Kiveszed a könyvtárból?", cur + "\nA fájlok megmaradnak, csak a listából tűnik el.", [["Kivétel", async () => { await api("/api/favorites", { remove: cur }); browse(""); }, true], ["Mégse"]]);
+  $("#crumbs").innerHTML = cur ? `<button id="up" ${d.parent ? "" : 'data-root="1"'}>⬅ ${d.parent ? "Feljebb" : "Könyvtár"}</button><span class="meta">${esc(d.name)}</span>` : "";
+  if ($("#up")) $("#up").onclick = () => browse(d.parent || "");
+  const g = $("#grid");
+  const items = [];
+  (d.dirs || []).forEach(x => items.push(`<div class="item dir" data-dir="${esc(x.path)}"><div class="thumb">${ICON.dir}</div><div class="name">${esc(x.name)}</div></div>`));
+  (d.files || []).forEach(f => {
+    const r = f.resume, pct = r && r.dur ? Math.min(100, r.pos / r.dur * 100) : 0;
+    items.push(`<div class="item" data-path="${esc(f.path)}" data-kind="${f.kind}" data-resume="${r ? r.pos : ""}">
+      <div class="thumb" data-thumb="${esc(f.path)}">${ICON[f.kind]}</div>
+      ${pct ? `<div class="prog" style="top:calc(100% - 4px - 0px)"><i style="width:${pct}%"></i></div>` : ""}
+      ${r ? `<span class="badge">${hms(r.pos)}</span>` : ""}
+      <div class="name">${esc(f.name.replace(/\.[^.]+$/, ""))}</div></div>`);
+  });
+  g.innerHTML = items.join("") || `<div class="empty-note">${cur ? "Ebben a mappában nincs lejátszható fájl." : "Még nincs mappa a könyvtárban. A számítógépen add hozzá a filmes mappádat."}</div>`;
+  g.querySelectorAll("[data-dir]").forEach(x => x.onclick = () => browse(x.dataset.dir));
+  g.querySelectorAll("[data-path]").forEach(x => x.onclick = () => choose(x.dataset.path, x.dataset.kind, x.dataset.resume, x.querySelector(".name").textContent));
+  lazyThumbs();
+  if (S && S.playing) { const it = document.querySelector(`.item[data-path="${CSS.escape(S.playing.path)}"]`); if (it) it.classList.add("playing"); }
+}
+function choose(path, kind, resume, name) {
+  const play = start => { api("/api/play", { path, start }); toast("Indítás a TV-n…"); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  if (resume) ask(name, `Legutóbb itt hagytad abba: ${hms(+resume)}.`, [[`Folytatás innen: ${hms(+resume)}`, () => play(+resume), true], ["Elölről", () => play(0)], ["Mégse"]]);
+  else play(0);
+}
+const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return; io.unobserve(e.target); loadThumb(e.target);
+}), { rootMargin: "200px" }) : null;
+function lazyThumbs() { document.querySelectorAll("[data-thumb]").forEach(t => io ? io.observe(t) : loadThumb(t)); }
+function loadThumb(t) { const url = "/api/thumb?path=" + encodeURIComponent(t.dataset.thumb); const im = new Image(); im.onload = () => { t.style.backgroundImage = `url("${url}")`; t.textContent = ""; }; im.src = url; }
+
+// ---------------------------------------------------------------- feltöltés
+const drop = $("#drop"), fin = $("#file");
+drop.onclick = () => fin.click();
+fin.onchange = () => upload([...fin.files]);
+["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => upload([...e.dataTransfer.files]));
+async function upload(files) {
+  let last = null;
+  for (const f of files) {
+    const row = document.createElement("div"); row.className = "up"; row.innerHTML = `${esc(f.name)} <progress max="100" value="0"></progress>`; $("#ups").prepend(row);
+    const res = await new Promise(ok => {
+      const x = new XMLHttpRequest(); x.open("POST", "/api/upload"); x.setRequestHeader("X-Filename", encodeURIComponent(f.name));
+      x.upload.onprogress = e => { if (e.lengthComputable) row.querySelector("progress").value = e.loaded / e.total * 100; };
+      x.onload = () => { try { ok(JSON.parse(x.responseText)); } catch (e) { ok({ ok: false, error: "Hiba a feltöltésnél." }); } };
+      x.onerror = () => ok({ ok: false, error: "Megszakadt a kapcsolat." });
+      x.send(f);
+    });
+    row.innerHTML = res.ok ? `✅ ${esc(f.name)}` : `❌ ${esc(f.name)}: ${esc(res.error || "")}`;
+    if (res.ok) last = res;
+  }
+  fin.value = "";
+  if (last) {
+    browse(last.folder);
+    const kind = /\.(srt|ass|vtt)$/i.test(last.path) ? null : "x";
+    if (kind) ask("Feltöltve", "Lejátsszam most a TV-n?", [["Lejátszás a TV-n", () => api("/api/play", { path: last.path }), true], ["Most nem"]]);
+  }
+}
+
+// ---------------------------------------------------------------- billentyűk
+document.addEventListener("keydown", e => {
+  if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+  const p = S && S.playing;
+  if (e.key === " ") { e.preventDefault(); cmd("toggle"); }
+  else if (e.key === "ArrowRight" && p) { e.preventDefault(); cmd("skip", e.shiftKey ? 60 : 10); }
+  else if (e.key === "ArrowLeft" && p) { e.preventDefault(); cmd("skip", e.shiftKey ? -60 : -10); }
+  else if (e.key === "ArrowUp" && S.tv) { e.preventDefault(); cmd("volume", (S.tv.volume || 0) + 2); }
+  else if (e.key === "ArrowDown" && S.tv) { e.preventDefault(); cmd("volume", (S.tv.volume || 0) - 2); }
+  else if (e.key.toLowerCase() === "n") cmd("next");
+  else if (e.key.toLowerCase() === "p") cmd("prev");
+  else if (e.key === "Backspace" && cur) { e.preventDefault(); $("#up") && $("#up").click(); }
+});
+
+(async () => {
+  await poll();
+  let start = "";
+  try { start = localStorage.getItem("tv_dir") || ""; } catch (e) {}
+  browse(start);
+})();
+</script>
+</body>
+</html>

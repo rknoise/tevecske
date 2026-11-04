@@ -1,5 +1,8 @@
-# saját beállítások (TV neve, utolsó mappa)
-fajl_a_tv_re.json
+# saját beállítások (TV neve, könyvtár, folytatási pontok)
+tevecske.json
+tevecske.json.tmp
+# előnézeti képek, ideiglenes feliratok, napló
+.cache/
 __pycache__/
 *.pyc
 *.log
