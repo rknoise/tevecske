@@ -1,0 +1,5 @@
+# saját beállítások (TV neve, utolsó mappa)
+fajl_a_tv_re.json
+__pycache__/
+*.pyc
+*.log
