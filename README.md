@@ -77,7 +77,7 @@ Ha monitor nélküli gépen futtatnád, a `python tevecske.pyw --headless` csak 
 
 ## Köszönet
 
-Az ötletet és a DLNA-s alapot az [mp3pintyo/acestream](https://github.com/mp3pintyo/acestream) projekt adta.
+Az [mp3pintyo/acestream](https://github.com/mp3pintyo/acestream) projektje miatt készült.
 
 ## Licenc
 
